@@ -1,10 +1,10 @@
 # Road to Doomsday
 
 A mobile-first PWA where two people track their way through the 63-title MCU
-catalog toward *Avengers: Doomsday* — movies and series as two independent
+catalog toward _Avengers: Doomsday_ — movies and series as two independent
 routes, one shared plan, no accounts.
 
-**Live app:** <https://road-to-doomsday-ten.vercel.app> — anyone can open it
+**Live app:** <https://roadtodoomsday-3000-un6zlvawfa.outplane.app> — anyone can open it
 and try the UI in a browser-local **demo**: every change stays in the visitor's
 own browser and never touches shared production data. Opening the link with a
 household member's single-use invite instead loads that household's real,
@@ -28,7 +28,7 @@ private tracker.
 ## Architecture
 
 ```
-React 19 + Vite + Tailwind 4         Vercel Functions            Neon Postgres
+React 19 + Vite + Tailwind 4         Express (server.ts)         Neon Postgres
 ┌───────────────────────────┐        ┌──────────────────┐        ┌────────────┐
 │ PWA (installable)         │        │ /api/join        │        │ households │
 │  · TanStack Query         │ ─────► │ /api/progress    │ ─────► │ members    │
@@ -96,7 +96,7 @@ PNG compare that would flake on font rendering differences.
 4. **Create the household and both invite links.**
 
    ```bash
-   APP_ORIGIN=https://your-app.vercel.app npm run setup -- "Alex" "Sam"
+   APP_ORIGIN=https://your-app.example.com npm run setup -- "Alex" "Sam"
    ```
 
    Add `--household "Movie Night"` to name it. The two single-use links are
@@ -119,9 +119,12 @@ PNG compare that would flake on font rendering differences.
    Set `VAPID_SUBJECT` (a `mailto:` address), `VAPID_PUBLIC_KEY`, and
    `VAPID_PRIVATE_KEY`. Skip this and everything works except notifications.
 
-7. **Deploy to Vercel.** Import the repo, then add `DATABASE_URL`,
-   `APP_ORIGIN`, and the three `VAPID_*` values as Production environment
-   variables. The private VAPID key belongs only there.
+7. **Deploy the container.** The `Dockerfile` builds the SPA and runs
+   `server.ts` (Express, port 3000). The live app runs on Out Plane, which
+   builds it from `main` on every push; any Docker host works. Set
+   `DATABASE_URL`, `APP_ORIGIN`, and the three
+   `VAPID_*` values as runtime environment variables. The private VAPID key
+   belongs only there.
 
 8. **Send each person their link.** Each works once. Open it on the device you
    want to use, then install the app to the Home Screen.
